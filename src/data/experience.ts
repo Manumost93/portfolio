@@ -102,7 +102,6 @@ export const certifications: CertificationItem[] = [
     period: '2024',
     color: 'text-amber-400 bg-amber-400/10 border-amber-400/20',
     url: 'https://api.eu.badgr.io/public/assertions/4XBkA9j_Rwmb4oq1awdBmg',
-    logo: 'https://api.eu.badgr.io/public/assertions/4XBkA9j_Rwmb4oq1awdBmg/image',
   },
   {
     id: 4,
@@ -111,7 +110,6 @@ export const certifications: CertificationItem[] = [
     period: '2024',
     color: 'text-emerald-400 bg-emerald-400/10 border-emerald-400/20',
     url: 'https://api.eu.badgr.io/public/assertions/gdXnrQBzRuSNGINbTo9QUw',
-    logo: 'https://api.eu.badgr.io/public/assertions/gdXnrQBzRuSNGINbTo9QUw/image',
   },
   {
     id: 5,

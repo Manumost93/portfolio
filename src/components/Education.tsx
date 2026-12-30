@@ -4,7 +4,7 @@ import { GraduationCap, BookOpen, Award, ExternalLink, FileText } from 'lucide-r
 import { education, certifications, supplementaryCourses, type CertificationItem } from '../data/experience';
 import SectionHeader from './SectionHeader';
 
-/** Logo del emisor; si no carga (algunos son externos), muestra un icono. */
+/** Logo del emisor o, si no hay o no carga, un icono. */
 function CertLogo({ cert }: { cert: CertificationItem }) {
   const [failed, setFailed] = useState(false);
   if (!cert.logo || failed) return <Award size={18} aria-hidden="true" />;

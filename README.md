@@ -65,7 +65,7 @@ El diseño visual combina un aesthetic dark minimalista con una imagen barroca d
 portfolio/
 ├── index.html            ← título, descripción y datos para compartir en redes
 ├── vercel.json           ← cabeceras de seguridad y caché
-├── public/               ← favicon, og.jpg, 404, robots, sitemap, CV y certificados
+├── public/               ← favicon, og.jpg, 404, robots, sitemap, certificados
 └── src/
     ├── assets/           ← foto y fondo optimizados
     ├── data/             ← todo el contenido editable
@@ -116,7 +116,7 @@ Todo el contenido está en `src/data/`. Edita esos archivos sin tocar los compon
 cvEnabled: true,   // true = botón activo | false = botón desactivado
 ```
 
-Desactivarlo solo afecta al botón: el PDF de `public/` sigue siendo accesible por su dirección.
+El PDF no está en el proyecto mientras el botón está desactivado: todo lo que hay en `public/` es accesible por su dirección. Para activarlo, añade `public/CV_Manuel_Honrado.pdf` y cambia `cvEnabled`.
 
 ### Cambiar el fondo barroco
 

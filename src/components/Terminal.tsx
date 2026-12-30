@@ -16,6 +16,9 @@ const BOOT_SEQUENCE: Array<{ delay: number; line: TermLine }> = [
   { delay: 3700, line: { type: 'success',  text: 'Escribe «ayuda» o pulsa un comando.' } },
 ];
 
+/** Líneas que se conservan, para que la salida no crezca sin límite. */
+const MAX_LINES = 200;
+
 const LINE_COLOR: Record<LineType, string> = {
   normal: 'text-slate-300',
   progress: 'text-slate-300',
@@ -78,14 +81,14 @@ export default function Terminal() {
   const execute = (raw: string) => {
     const command = raw.trim();
     if (!command) return;
-    history.current.push(command);
+    history.current = [...history.current.slice(-49), command];
     historyIndex.current = history.current.length;
     const result = runCommand(command);
     if (result === 'clear') {
       setCleared(true);
       setOutput([]);
     } else {
-      setOutput((prev) => [...prev, { type: 'input', text: command }, ...result]);
+      setOutput((prev) => [...prev, { type: 'input' as const, text: command }, ...result].slice(-MAX_LINES));
     }
     setValue('');
   };

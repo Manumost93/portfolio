@@ -11,7 +11,7 @@ export const profile = {
   email: 'myjhonradov@gmail.com',
   linkedin: 'https://www.linkedin.com/in/manuel-honrado-desarrollador',
   github: 'https://github.com/Manumost93',
-  // cvEnabled: false deja el botón en gris, pero no borra el PDF de /public
+  // El PDF no está en el proyecto. Para activar el CV: añádelo a /public y pon cvEnabled en true
   cv: '/CV_Manuel_Honrado.pdf',
   cvEnabled: false,
 };
