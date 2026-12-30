@@ -105,7 +105,7 @@ export const projects: Project[] = [
       'Responsive design completo',
       'Desplegado en Vercel',
     ],
-    demoUrl: 'https://portfolio-kohl-seven-15tnfk4ujq.vercel.app',
+    demoUrl: 'https://portfolio-pearl-two-wtadehf6sh.vercel.app',
     githubUrl: 'https://github.com/Manumost93/portfolio',
     status: 'completado',
   },

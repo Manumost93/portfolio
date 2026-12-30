@@ -3,7 +3,7 @@
 > Portfolio web personal construido con React, TypeScript, Vite y Tailwind CSS.
 > Diseño dark minimalista con fondo barroco interactivo, cursor magnético y animaciones elegantes.
 
-**Web:** https://portfolio-manumost93s-projects.vercel.app
+**Web:** https://portfolio-pearl-two-wtadehf6sh.vercel.app
 **Autor:** Manuel Honrado Vega
 **Email:** myjhonradov@gmail.com
 **LinkedIn:** [linkedin.com/in/manuel-honrado-desarrollador](https://www.linkedin.com/in/manuel-honrado-desarrollador)
