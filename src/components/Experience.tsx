@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import * as m from 'framer-motion/m';
 import { Briefcase, GraduationCap, Code2, ChevronRight } from 'lucide-react';
 import { experience } from '../data/experience';
 import SectionHeader from './SectionHeader';
@@ -11,7 +11,7 @@ const typeConfig = {
 
 export default function Experience() {
   return (
-    <section id="experience" className="py-12">
+    <section id="experience" className="py-14">
       <SectionHeader
         label="Experiencia"
         title="Trayectoria técnica"
@@ -26,7 +26,7 @@ export default function Experience() {
           {experience.map((item, i) => {
             const { icon: Icon, color } = typeConfig[item.type];
             return (
-              <motion.div
+              <m.div
                 key={item.id}
                 initial={{ opacity: 0, x: -20 }}
                 whileInView={{ opacity: 1, x: 0 }}
@@ -42,24 +42,24 @@ export default function Experience() {
                 <div className="card-metal rounded-2xl p-5 hover:border-slate-500/40 transition">
                   <div className="flex items-start justify-between gap-4 mb-1">
                     <div>
-                      <h3 className="text-slate-200 font-semibold text-sm">{item.title}</h3>
+                      <h3 className="text-slate-200 font-semibold text-base">{item.title}</h3>
                       {item.company && (
-                        <p className="text-slate-400 text-xs font-medium mt-0.5">{item.company}</p>
+                        <p className="text-slate-300 text-sm font-medium mt-0.5">{item.company}</p>
                       )}
                     </div>
-                    <span className="text-slate-500 text-xs font-mono whitespace-nowrap">{item.period}</span>
+                    <span className="text-slate-400 text-xs font-mono whitespace-nowrap">{item.period}</span>
                   </div>
-                  <p className="text-slate-400 text-xs leading-relaxed mb-4">{item.description}</p>
-                  <div className="grid sm:grid-cols-2 gap-1">
+                  <p className="text-slate-300 text-sm leading-relaxed mt-3 mb-4">{item.description}</p>
+                  <div className="grid gap-1.5 sm:grid-cols-2">
                     {item.highlights.map((h, j) => (
-                      <div key={j} className="flex items-start gap-1.5 text-xs text-slate-500">
-                        <ChevronRight size={11} className="text-slate-500 mt-0.5 shrink-0" />
+                      <div key={j} className="flex items-start gap-1.5 text-sm text-slate-400">
+                        <ChevronRight size={13} aria-hidden="true" className="text-emerald-400 mt-1 shrink-0" />
                         {h}
                       </div>
                     ))}
                   </div>
                 </div>
-              </motion.div>
+              </m.div>
             );
           })}
         </div>

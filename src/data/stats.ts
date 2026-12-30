@@ -1,5 +1,7 @@
-import { Briefcase, FolderGit2, Cpu, Star } from 'lucide-react';
+import { Award, Briefcase, Cpu, FolderGit2 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
+import { certifications } from './experience';
+import { projects } from './projects';
 
 export interface Stat {
   value: string;
@@ -16,8 +18,8 @@ export const stats: Stat[] = [
     color: 'text-blue-400',
   },
   {
-    value: '7+',
-    label: 'Proyectos completados',
+    value: String(projects.length),
+    label: 'Proyectos desarrollados',
     icon: FolderGit2,
     color: 'text-emerald-400',
   },
@@ -28,9 +30,9 @@ export const stats: Stat[] = [
     color: 'text-amber-400',
   },
   {
-    value: '100%',
-    label: 'Compromiso por proyecto',
-    icon: Star,
+    value: String(certifications.length),
+    label: 'Certificaciones y bootcamps',
+    icon: Award,
     color: 'text-blue-400',
   },
 ];

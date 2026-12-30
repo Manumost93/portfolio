@@ -6,7 +6,6 @@ export interface TechCategory {
 export interface SkillLevel {
   name: string;
   level: number;
-  color: string;
 }
 
 export interface InterestArea {
@@ -42,13 +41,13 @@ export const techCategories: TechCategory[] = [
 ];
 
 export const skillLevels: SkillLevel[] = [
-  { name: 'React / TypeScript',         level: 82, color: 'bg-blue-500' },
-  { name: 'Node.js / Express',           level: 65, color: 'bg-emerald-500' },
-  { name: 'ASP.NET Core / .NET',         level: 68, color: 'bg-purple-500' },
-  { name: 'SQL / Bases de datos',        level: 72, color: 'bg-cyan-500' },
-  { name: 'Seguridad web (JWT · OWASP)', level: 65, color: 'bg-amber-500' },
-  { name: 'Git / GitHub / Deploy',       level: 76, color: 'bg-slate-400' },
-  { name: 'Resolución de problemas',     level: 90, color: 'bg-rose-400' },
+  { name: 'React / TypeScript',         level: 82 },
+  { name: 'Node.js / Express',           level: 65 },
+  { name: 'ASP.NET Core / .NET',         level: 68 },
+  { name: 'SQL / Bases de datos',        level: 72 },
+  { name: 'Seguridad web (JWT · OWASP)', level: 65 },
+  { name: 'Git / GitHub / Deploy',       level: 76 },
+  { name: 'Resolución de problemas',     level: 90 },
 ];
 
 export const interestAreas: InterestArea[] = [

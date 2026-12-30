@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import * as m from 'framer-motion/m';
 import { techCategories } from '../data/skills';
 import SectionHeader from './SectionHeader';
 
@@ -41,7 +41,7 @@ const DEFAULT_STYLE = { color: '#94a3b8', bg: 'rgba(20,24,32,0.8)', border: 'rgb
 
 export default function Skills() {
   return (
-    <section id="skills" className="py-12">
+    <section id="skills" className="py-14">
       <SectionHeader
         label="Stack técnico"
         title="Tecnologías y herramientas"
@@ -50,7 +50,7 @@ export default function Skills() {
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
         {techCategories.map((cat, i) => (
-          <motion.div
+          <m.div
             key={cat.name}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -58,14 +58,14 @@ export default function Skills() {
             transition={{ duration: 0.5, delay: i * 0.08 }}
             className="card-metal rounded-2xl p-5"
           >
-            <h3 className="text-xs font-mono uppercase tracking-widest text-slate-400 mb-4">{cat.name}</h3>
-            <div className="flex flex-wrap gap-1.5">
+            <h3 className="mb-4 text-sm font-semibold text-slate-100">{cat.name}</h3>
+            <ul className="flex flex-wrap gap-1.5">
               {cat.items.map((tech) => {
                 const s = TECH_COLORS[tech] ?? DEFAULT_STYLE;
                 return (
-                  <span
+                  <li
                     key={tech}
-                    className="text-xs px-2.5 py-1 rounded-lg font-medium transition-all hover:scale-105 hover:brightness-125"
+                    className="text-xs px-2.5 py-1 rounded-lg font-medium"
                     style={{
                       color: s.color,
                       background: s.bg,
@@ -73,11 +73,11 @@ export default function Skills() {
                     }}
                   >
                     {tech}
-                  </span>
+                  </li>
                 );
               })}
-            </div>
-          </motion.div>
+            </ul>
+          </m.div>
         ))}
       </div>
     </section>

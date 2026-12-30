@@ -21,8 +21,10 @@ export default {
           600: '#475569',
         },
       },
+      opacity: { 4: '0.04', 6: '0.06', 8: '0.08', 12: '0.12', 16: '0.16' },
       fontFamily: {
-        mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'monospace'],
+        sans: ['Inter Variable', 'system-ui', 'sans-serif'],
+        mono: ['JetBrains Mono Variable', 'Fira Code', 'Consolas', 'monospace'],
       },
       boxShadow: {
         metal: '0 1px 0 rgba(203,213,225,0.06) inset, 0 -1px 0 rgba(0,0,0,0.3) inset, 0 4px 32px rgba(0,0,0,0.45)',

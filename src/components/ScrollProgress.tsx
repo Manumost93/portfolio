@@ -1,27 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 export default function ScrollProgress() {
-  const [progress, setProgress] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handler = () => {
-      const scrolled = window.scrollY;
+    const update = () => {
       const total = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(total > 0 ? (scrolled / total) * 100 : 0);
+      const progress = total > 0 ? Math.min(window.scrollY / total, 1) : 0;
+      if (ref.current) ref.current.style.transform = `scaleX(${progress})`;
     };
-    window.addEventListener('scroll', handler, { passive: true });
-    return () => window.removeEventListener('scroll', handler);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
   }, []);
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[60] h-[1px] bg-transparent pointer-events-none">
-      <div
-        className="h-full transition-all duration-100 ease-out"
-        style={{
-          width: `${progress}%`,
-          background: 'rgba(148,163,184,0.5)',
-        }}
-      />
+    <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[60] h-0.5">
+      <div ref={ref} className="h-full origin-left scale-x-0 bg-gradient-to-r from-slate-500 to-emerald-400" />
     </div>
   );
 }

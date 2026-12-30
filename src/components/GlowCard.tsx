@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode, type MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 
 interface GlowCardProps {
   children: ReactNode;
@@ -6,37 +6,21 @@ interface GlowCardProps {
   glowColor?: string;
 }
 
+function trackMouse(e: MouseEvent<HTMLDivElement>) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--x', `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty('--y', `${e.clientY - rect.top}px`);
+}
+
+/** Tarjeta con un resplandor que sigue al ratón, sin volver a renderizar React. */
 export default function GlowCard({ children, className = '', glowColor = '148,163,184' }: GlowCardProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [pos, setPos] = useState({ x: 0, y: 0 });
-  const [hovered, setHovered] = useState(false);
-
-  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-    const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return;
-    setPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-  };
-
   return (
     <div
-      ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className={`relative overflow-hidden ${className}`}
-      style={hovered ? {
-        background: `radial-gradient(350px circle at ${pos.x}px ${pos.y}px, rgba(${glowColor},0.14), transparent 65%)`,
-      } : undefined}
+      onMouseMove={trackMouse}
+      className={`glow-card relative overflow-hidden ${className}`}
+      style={{ '--glow': glowColor } as CSSProperties}
     >
-      {hovered && (
-        <div
-          className="pointer-events-none absolute inset-0 rounded-[inherit] z-0"
-          style={{
-            background: `radial-gradient(220px circle at ${pos.x}px ${pos.y}px, rgba(${glowColor},0.24), transparent 55%)`,
-          }}
-        />
-      )}
-      <div className="relative z-10">{children}</div>
+      <div className="relative h-full">{children}</div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { LazyMotion, MotionConfig, domAnimation } from 'framer-motion';
 import Layout from './components/Layout';
 import Hero from './components/Hero';
 import Stats from './components/Stats';
@@ -13,18 +14,22 @@ import FloatingCTA from './components/FloatingCTA';
 
 export default function App() {
   return (
-    <Layout>
-      <Hero />
-      <Stats />
-      <Projects />
-      <Skills />
-      <SkillLevels />
-      <InterestAreas />
-      <Experience />
-      <Education />
-      <Contact />
-      <Footer />
-      <FloatingCTA />
-    </Layout>
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">
+        <Layout>
+          <Hero />
+          <Stats />
+          <Projects />
+          <Skills />
+          <SkillLevels />
+          <InterestAreas />
+          <Experience />
+          <Education />
+          <Contact />
+          <Footer />
+        </Layout>
+        <FloatingCTA />
+      </MotionConfig>
+    </LazyMotion>
   );
 }

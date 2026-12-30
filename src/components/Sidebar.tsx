@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { Menu, X, Terminal, User, BarChart2, FolderGit2, Cpu, Briefcase, GraduationCap, Mail } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { BarChart2, Briefcase, Compass, Cpu, FolderGit2, GraduationCap, Mail, Menu, Terminal, X } from 'lucide-react';
 import { profile } from '../data/profile';
 
 const navItems = [
@@ -7,142 +7,130 @@ const navItems = [
   { id: 'stats',      label: 'Resumen',     icon: BarChart2 },
   { id: 'projects',   label: 'Proyectos',   icon: FolderGit2 },
   { id: 'skills',     label: 'Stack',       icon: Cpu },
-  { id: 'interests',  label: 'Intereses',   icon: User },
+  { id: 'interests',  label: 'Intereses',   icon: Compass },
   { id: 'experience', label: 'Experiencia', icon: Briefcase },
   { id: 'education',  label: 'Formación',   icon: GraduationCap },
   { id: 'contact',    label: 'Contacto',    icon: Mail },
 ];
 
-function scrollTo(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
-}
-
 function useActiveSection() {
   const [active, setActive] = useState('hero');
+
   useEffect(() => {
-    const observers: IntersectionObserver[] = [];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.find((entry) => entry.isIntersecting);
+        if (visible) setActive(visible.target.id);
+      },
+      { rootMargin: '-40% 0px -55% 0px' },
+    );
     navItems.forEach(({ id }) => {
       const el = document.getElementById(id);
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        ([entry]) => { if (entry.isIntersecting) setActive(id); },
-        { rootMargin: '-40% 0px -55% 0px', threshold: 0 }
-      );
-      obs.observe(el);
-      observers.push(obs);
+      if (el) observer.observe(el);
     });
-    return () => observers.forEach(o => o.disconnect());
+    return () => observer.disconnect();
   }, []);
+
   return active;
+}
+
+function NavLinks({ active, onNavigate }: { active: string; onNavigate?: () => void }) {
+  return (
+    <ul className="space-y-0.5">
+      {navItems.map(({ id, label, icon: Icon }) => {
+        const isActive = active === id;
+        return (
+          <li key={id}>
+            <a
+              href={`#${id}`}
+              onClick={onNavigate}
+              aria-current={isActive ? 'location' : undefined}
+              className={`relative flex items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition ${
+                isActive
+                  ? 'border-white/10 bg-white/6 text-white'
+                  : 'border-transparent text-slate-400 hover:bg-white/4 hover:text-slate-200'
+              }`}
+            >
+              {isActive && <span className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-r-full bg-emerald-400" />}
+              <Icon size={15} aria-hidden="true" className={isActive ? 'text-emerald-400' : ''} />
+              {label}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  );
 }
 
 export default function Sidebar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
   const active = useActiveSection();
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMobileOpen(false);
+      toggleRef.current?.focus();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileOpen]);
 
   return (
     <>
-      {/* Mobile top bar */}
-      <header
-        className="lg:hidden fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-5 py-3.5"
-        style={{ background: 'rgba(6,7,11,0.95)', borderBottom: '1px solid rgba(255,255,255,0.05)', backdropFilter: 'blur(16px)' }}
-      >
-        <div className="flex items-center gap-2.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          <span className="text-slate-200 font-medium text-sm tracking-wide">{profile.name.split(' ')[0]} Honrado</span>
+      {/* Móvil */}
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/8 bg-[#06070b]/95 lg:hidden">
+        <div className="flex h-14 items-center justify-between px-4">
+          <a href="#hero" className="flex items-center gap-2.5 text-sm font-medium text-slate-200">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            Manuel Honrado
+          </a>
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setMobileOpen((open) => !open)}
+            className="-mr-2 flex h-11 w-11 items-center justify-center text-slate-300 transition hover:text-white"
+            aria-label={mobileOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={mobileOpen}
+            aria-controls="menu-movil"
+          >
+            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
         </div>
-        <button
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="p-1.5 text-slate-500 hover:text-slate-200 transition"
-          aria-label="Abrir menú"
+        <nav
+          id="menu-movil"
+          aria-label="Secciones"
+          hidden={!mobileOpen}
+          className="max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-t border-white/8 p-2"
         >
-          {mobileOpen ? <X size={18} /> : <Menu size={18} />}
-        </button>
+          <NavLinks active={active} onNavigate={() => setMobileOpen(false)} />
+        </nav>
       </header>
-
-      {/* Mobile dropdown */}
       {mobileOpen && (
-        <div
-          className="lg:hidden fixed top-[52px] left-0 right-0 z-40 py-2"
-          style={{ background: 'rgba(6,7,11,0.98)', borderBottom: '1px solid rgba(255,255,255,0.05)', backdropFilter: 'blur(16px)' }}
-        >
-          {navItems.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              onClick={() => { scrollTo(id); setMobileOpen(false); }}
-              className={`flex items-center gap-3 w-full px-5 py-3 text-sm transition text-left ${
-                active === id ? 'text-slate-200' : 'text-slate-600 hover:text-slate-300'
-              }`}
-            >
-              <Icon size={14} className={active === id ? 'text-slate-400' : 'text-slate-700'} />
-              {label}
-            </button>
-          ))}
-        </div>
+        <div aria-hidden="true" onClick={() => setMobileOpen(false)} className="fixed inset-0 z-40 bg-black/60 lg:hidden" />
       )}
 
-      {/* Desktop sidebar */}
-      <aside
-        className="hidden lg:flex flex-col fixed left-0 top-0 h-screen w-60 z-40 py-8"
-        style={{
-          background: 'rgba(5,6,10,0.92)',
-          borderRight: '1px solid rgba(255,255,255,0.045)',
-          backdropFilter: 'blur(20px)',
-        }}
-      >
-        {/* Identity */}
-        <div className="px-6 mb-10">
-          <div className="flex items-center gap-2 mb-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-            <span className="text-[10px] text-emerald-500 font-mono tracking-widest uppercase">online</span>
-          </div>
-          <p className="text-slate-100 font-semibold text-sm leading-tight">{profile.name}</p>
-          <p className="text-slate-600 text-xs mt-0.5">{profile.subtitle}</p>
+      {/* Escritorio */}
+      <aside className="fixed left-0 top-0 z-40 hidden h-screen w-60 flex-col overflow-y-auto border-r border-white/8 bg-[#05060a]/95 py-8 lg:flex">
+        <div className="mx-6 mb-6 border-b border-white/8 pb-6">
+          <p className="text-sm font-semibold text-slate-100">{profile.name}</p>
+          <p className="mt-1 text-xs leading-relaxed text-slate-400">{profile.subtitle}</p>
         </div>
 
-        {/* Divider */}
-        <div className="mx-6 mb-6 h-px" style={{ background: 'rgba(255,255,255,0.05)' }} />
-
-        {/* Nav */}
-        <nav className="flex-1 px-3 space-y-0.5">
-          {navItems.map(({ id, label, icon: Icon }) => {
-            const isActive = active === id;
-            return (
-              <button
-                key={id}
-                onClick={() => scrollTo(id)}
-                className={`relative flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm text-left transition-all ${
-                  isActive ? 'text-slate-200' : 'text-slate-600 hover:text-slate-300'
-                }`}
-                style={isActive ? {
-                  background: 'rgba(255,255,255,0.05)',
-                  border: '1px solid rgba(255,255,255,0.07)',
-                } : {
-                  border: '1px solid transparent',
-                }}
-              >
-                {isActive && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 rounded-r-full bg-slate-400" />
-                )}
-                <Icon size={14} className={isActive ? 'text-slate-300' : 'text-slate-700 group-hover:text-slate-500 transition'} />
-                {label}
-              </button>
-            );
-          })}
+        <nav aria-label="Secciones" className="flex-1 px-3">
+          <NavLinks active={active} />
         </nav>
 
-        {/* Status */}
-        <div className="px-6 mt-6">
-          <div className="rounded-lg px-3 py-3" style={{
-            background: 'rgba(255,255,255,0.03)',
-            border: '1px solid rgba(255,255,255,0.05)',
-          }}>
-            <p className="text-[9px] text-slate-700 mb-1 font-mono tracking-widest uppercase">status</p>
-            <p className="text-xs text-emerald-500 font-mono leading-relaxed">
+        {profile.available && (
+          <div className="mx-6 mt-6 rounded-lg border border-white/8 bg-white/4 px-3 py-3">
+            <p className="mb-1 font-mono text-[11px] uppercase tracking-widest text-slate-400">status</p>
+            <p className="font-mono text-xs leading-relaxed text-emerald-400">
               available_for_<br />opportunities
             </p>
           </div>
-        </div>
+        )}
       </aside>
     </>
   );

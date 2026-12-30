@@ -27,55 +27,35 @@ El diseño visual combina un aesthetic dark minimalista con una imagen barroca d
 
 | Capa | Tecnología |
 |---|---|
-| Framework | React 18 |
+| Framework | React 19 |
 | Lenguaje | TypeScript |
 | Bundler | Vite |
 | Estilos | Tailwind CSS v3 |
-| Animaciones | Framer Motion |
+| Animaciones | Framer Motion (`LazyMotion`) |
 | Iconos | Lucide React |
-| Deploy frontend | Vercel |
-| Deploy backend (SecureFM) | Render |
+| Fuentes | Inter y JetBrains Mono, servidas desde el propio sitio |
+| Deploy | Vercel |
 
 ---
 
-## Secciones de contenido
+## Secciones
 
-- **Hero** — Presentación con efecto scramble en el nombre, typewriter de roles, badge de disponibilidad, terminal de boot sequence interactivo y botones CTA
-- **Métricas rápidas** — 4 tarjetas con contadores animados: años de experiencia, proyectos, tecnologías y compromiso
-- **Proyectos destacados** — 7 tarjetas con mockups visuales únicos por proyecto, stack tecnológico, badges de verificado y enlaces a GitHub y demo
-- **Stack técnico** — 5 categorías: Lenguajes, Frontend, Backend y datos, Herramientas & Deploy, IA & Cloud
-- **Dominio por área** — Barras de progreso animadas con autoevaluación honesta por tecnología
-- **Áreas de interés** — 5 tarjetas: Desarrollo Fullstack, Ciberseguridad Aplicada, Smart Buildings/BMS, Facility Tech y Automatización
-- **Experiencia** — Timeline con trabajo real (IKEA/Ingka), prácticas DAM (migración de microservicios, backend, bases de datos) y proyectos personales
-- **Formación** — Título DAM con logos, certificaciones universitarias con badges Badgr verificables, PDFs de certificados y sección de formación complementaria
-- **Contacto** — Grid con email, LinkedIn, GitHub y descarga de CV
-- **Footer** — Pie de página minimalista
+- **Inicio**: presentación, disponibilidad y terminal interactiva
+- **Resumen**: métricas; proyectos y certificaciones se cuentan solos desde los datos
+- **Proyectos**: tarjetas con filtros por área y ficha de detalle
+- **Stack** y **Dominio por área**
+- **Intereses**, **Experiencia** y **Formación**
+- **Contacto**: email (con botón de copiar), LinkedIn, GitHub y CV
 
 ---
 
-## Efectos visuales e interactivos
+## Funcionalidades
 
-- **Fondo barroco con parallax** — Fresco de iglesia barroca como fondo fijo que se desplaza suavemente siguiendo el ratón (hasta 14px), dando sensación de profundidad 3D. Solo activo en dispositivos con ratón. Implementado con `requestAnimationFrame` y easing suavizado en `Layout.tsx`.
-
-- **Cursor magnético** — Cursor personalizado con un punto interior que sigue el ratón instantáneamente y un anillo exterior que lo sigue con retraso (lerp). Al pasar sobre enlaces y botones el anillo se expande. Implementado en `MagneticCursor.tsx` con doble RAF.
-
-- **Efecto scramble en el nombre** — Al cargar la página el nombre aparece como caracteres aleatorios que se van revelando progresivamente hasta mostrar el nombre real. Implementado con `useScramble` hook en `Hero.tsx`.
-
-- **Typewriter de roles** — El subtítulo se escribe y borra rotando entre distintos perfiles profesionales. Implementado con `useTypewriter` hook con control preciso de timing.
-
-- **Terminal de boot sequence** — Bloque de terminal en el Hero que ejecuta una secuencia de arranque animada con líneas de error, éxito, progreso y datos del perfil. Incluye barra de carga animada y cursor parpadeante. Implementado con `setTimeout` y Framer Motion `AnimatePresence`.
-
-- **Contadores animados** — Las métricas cuentan desde 0 hasta su valor cuando entran en viewport. Implementado con `useCounter` hook usando `IntersectionObserver` y `requestAnimationFrame` con easing cúbico.
-
-- **Glow que sigue al ratón** — En las tarjetas de proyectos e intereses aparece un resplandor de color que sigue la posición del ratón. Implementado en `GlowCard.tsx` con coordenadas relativas y color configurable por tarjeta.
-
-- **Tilt 3D en tarjetas** — Las tarjetas de proyectos rotan en 3D siguiendo el ratón y añaden un efecto de luz especular. Implementado con `perspective` y `rotateX/Y` dinámicos.
-
-- **Barra de progreso de scroll** — Línea de 1px en la parte superior que indica el porcentaje de contenido leído. Implementado en `ScrollProgress.tsx`.
-
-- **Sección activa en sidebar** — El ítem de navegación se resalta automáticamente según la sección visible durante el scroll. Implementado con múltiples `IntersectionObserver`.
-
-- **Animaciones de entrada** — Todas las secciones y tarjetas aparecen con movimiento suave al entrar en viewport usando Framer Motion `whileInView`.
+- **Terminal interactiva**: `ayuda`, `sobre-mi`, `proyectos`, `stack`, `experiencia`, `contacto`, `cv` y `limpiar`. Las flechas ↑ ↓ recorren el historial. Los comandos están en `src/data/terminal.ts`.
+- **Fondo barroco con parallax**, cursor magnético, tarjetas con inclinación y resplandor. Solo se activan con ratón y no vuelven a renderizar React en cada movimiento.
+- **Accesibilidad**: navegación con teclado, foco visible, enlace para saltar al contenido y respeto a `prefers-reduced-motion`.
+- **Rendimiento**: imágenes WebP con versión para móvil.
+- **Seguridad**: CSP y demás cabeceras en `vercel.json`. Si añades un recurso externo, tendrás que permitirlo ahí.
 
 ---
 
@@ -83,59 +63,14 @@ El diseño visual combina un aesthetic dark minimalista con una imagen barroca d
 
 ```
 portfolio/
-├── public/
-│   ├── bg-baroque.jpg               ← imagen de fondo barroca (fresco de iglesia)
-│   ├── CV_Manuel_Honrado.pdf        ← CV descargable
-│   ├── ImagenLikdn.png              ← foto de perfil
-│   ├── favicon.svg
-│   └── certs/                       ← certificados PDF verificables
-│       ├── bigdata-uax.pdf
-│       ├── google-activate.pdf
-│       ├── ethical-hacking.pdf
-│       ├── ciencia-datos-santander.pdf
-│       ├── logo-uax.jpg
-│       └── logo-educacionit.jpg
-│
-├── src/
-│   ├── main.tsx
-│   ├── App.tsx
-│   ├── index.css                    ← Tailwind + estilos globales + card-metal
-│   │
-│   ├── hooks/
-│   │   ├── useTypewriter.ts
-│   │   └── useCounter.ts
-│   │
-│   ├── data/                        ← todo el contenido editable
-│   │   ├── profile.ts               ← nombre, bio, email, LinkedIn, GitHub, cvEnabled
-│   │   ├── stats.ts                 ← métricas rápidas
-│   │   ├── projects.ts              ← proyectos con mockups, stack y URLs
-│   │   ├── skills.ts                ← tecnologías, niveles y áreas de interés
-│   │   └── experience.ts            ← experiencia, certificaciones y formación
-│   │
-│   └── components/
-│       ├── Layout.tsx               ← wrapper con parallax barroco
-│       ├── Sidebar.tsx              ← navegación fija escritorio + móvil
-│       ├── MagneticCursor.tsx       ← cursor personalizado con lag ring
-│       ├── ScrollProgress.tsx       ← barra de lectura superior
-│       ├── GlowCard.tsx             ← tarjeta con glow de ratón configurable
-│       ├── SectionHeader.tsx        ← cabecera de sección reutilizable
-│       ├── BrandIcons.tsx           ← SVGs de GitHub y LinkedIn
-│       ├── Hero.tsx                 ← hero con scramble, typewriter y terminal
-│       ├── Stats.tsx                ← métricas con contadores animados
-│       ├── Projects.tsx             ← grid de proyectos con mockups y tilt
-│       ├── Skills.tsx               ← stack tecnológico por categorías
-│       ├── SkillLevels.tsx          ← barras de habilidades animadas
-│       ├── InterestAreas.tsx        ← áreas de enfoque profesional
-│       ├── Experience.tsx           ← timeline de experiencia
-│       ├── Education.tsx            ← formación y certificaciones con logos
-│       ├── Contact.tsx              ← grid de contacto
-│       ├── FloatingCTA.tsx          ← botón flotante de contacto
-│       └── Footer.tsx               ← pie de página
-│
-├── tailwind.config.js
-├── vite.config.ts
-├── tsconfig.json
-└── package.json
+├── index.html            ← título, descripción y datos para compartir en redes
+├── vercel.json           ← cabeceras de seguridad y caché
+├── public/               ← favicon, og.jpg, 404, robots, sitemap, CV y certificados
+└── src/
+    ├── assets/           ← foto y fondo optimizados
+    ├── data/             ← todo el contenido editable
+    ├── hooks/            ← contador, typewriter, scramble y copiar
+    └── components/
 ```
 
 ---
@@ -181,9 +116,15 @@ Todo el contenido está en `src/data/`. Edita esos archivos sin tocar los compon
 cvEnabled: true,   // true = botón activo | false = botón desactivado
 ```
 
+Desactivarlo solo afecta al botón: el PDF de `public/` sigue siendo accesible por su dirección.
+
 ### Cambiar el fondo barroco
 
-Reemplaza `public/bg-baroque.jpg` con cualquier imagen. El overlay oscuro se aplica automáticamente vía CSS.
+Reemplaza `src/assets/bg-baroque.webp` (1920 px de ancho) y `src/assets/bg-baroque-sm.webp` (900 px, móvil). La capa oscura está en `Layout.tsx`.
+
+### Cambiar de dominio
+
+Actualiza la dirección en `index.html`, `public/robots.txt`, `public/sitemap.xml` y `src/data/projects.ts`.
 
 ---
 

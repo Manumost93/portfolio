@@ -1,29 +1,34 @@
-import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { Mail } from 'lucide-react';
 import { profile } from '../data/profile';
 
+/** Acceso rápido a contacto. Se oculta en la portada y en Contacto, que ya tienen sus botones. */
 export default function FloatingCTA() {
+  const [hidden, setHidden] = useState(true);
+
+  useEffect(() => {
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? visible.add(e.target) : visible.delete(e.target)));
+      setHidden(visible.size > 0);
+    });
+    ['hero', 'contact'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.6, y: 20 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 2.5, type: 'spring', stiffness: 200 }}
-      className="fixed bottom-6 right-6 z-50"
+    <a
+      href={`mailto:${profile.email}`}
+      aria-label="¿Hablamos? Escríbeme un email"
+      className={`fixed bottom-5 right-5 z-30 flex h-12 w-12 items-center justify-center gap-2 rounded-full border border-emerald-400/50 bg-[#04080e]/95 text-sm font-semibold text-emerald-300 shadow-[0_0_24px_rgba(52,211,153,0.18)] transition duration-300 hover:border-emerald-300 hover:text-emerald-200 sm:w-auto sm:px-5 ${
+        hidden ? 'invisible translate-y-4 opacity-0' : ''
+      }`}
     >
-      <span className="absolute inset-0 rounded-full animate-ping opacity-30 bg-emerald-400" style={{ animationDuration: '2s' }} />
-      <a
-        href={profile.email}
-        className="relative flex items-center justify-center gap-2 w-12 h-12 sm:w-auto sm:h-auto sm:px-5 sm:py-3 rounded-full text-sm font-semibold text-emerald-300 transition-all hover:scale-105 hover:text-emerald-200 active:scale-95"
-        style={{
-          background: 'rgba(4,8,14,0.92)',
-          border: '1px solid rgba(52,211,153,0.45)',
-          boxShadow: '0 0 24px rgba(52,211,153,0.18), 0 8px 32px rgba(0,0,0,0.5)',
-          backdropFilter: 'blur(16px)',
-        }}
-      >
-        <Mail size={15} />
-        <span className="hidden sm:inline">¿Hablamos?</span>
-      </a>
-    </motion.div>
+      <Mail size={16} aria-hidden="true" />
+      <span className="hidden sm:inline">¿Hablamos?</span>
+    </a>
   );
 }

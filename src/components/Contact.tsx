@@ -1,110 +1,62 @@
-import { motion } from 'framer-motion';
-import { Mail, Download, MessageCircle } from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from './BrandIcons';
+import * as m from 'framer-motion/m';
+import { Check, Copy, Mail } from 'lucide-react';
 import { profile } from '../data/profile';
+import { useCopy } from '../hooks/useCopy';
+import { GithubIcon, LinkedinIcon } from './BrandIcons';
+import CvButton from './CvButton';
 import SectionHeader from './SectionHeader';
 
-const links = [
-  {
-    label: 'Email',
-    href: profile.email,
-    icon: Mail,
-    color: 'hover:border-blue-500/40 hover:text-blue-400',
-    description: 'Escríbeme directamente',
-  },
-  {
-    label: 'LinkedIn',
-    href: profile.linkedin,
-    icon: LinkedinIcon,
-    color: 'hover:border-blue-600/40 hover:text-blue-500',
-    description: 'Conecta conmigo',
-    external: true,
-  },
-  {
-    label: 'GitHub',
-    href: profile.github,
-    icon: GithubIcon,
-    color: 'hover:border-slate-400/40 hover:text-slate-200',
-    description: 'Revisa mi código',
-    external: true,
-  },
-  {
-    label: 'Descargar CV',
-    href: profile.cv,
-    icon: Download,
-    color: 'hover:border-emerald-500/40 hover:text-emerald-400',
-    description: 'Currículum en PDF',
-    download: true,
-  },
-];
+const COPY_LABEL = { idle: 'Copiar email', copied: 'Copiado', error: 'No se pudo copiar' };
 
 export default function Contact() {
+  const { status, copy } = useCopy();
+
   return (
-    <section id="contact" className="py-12">
+    <section id="contact" className="py-14">
       <SectionHeader
         label="Contacto"
         title="¿Hablamos?"
         description="Estoy disponible para oportunidades como desarrollador junior, frontend React, fullstack junior, soporte de aplicaciones, facility tech, BMS junior o posiciones donde pueda combinar software y experiencia técnica real."
       />
 
-      <motion.div
+      <m.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
-        className="card-metal rounded-2xl p-6 md:p-8 mb-6"
+        className="card-metal rounded-2xl p-6 md:p-8"
       >
-        <div className="flex items-center gap-3 mb-6">
-          <div className="p-2.5 rounded-xl border border-blue-400/20 bg-blue-400/10 text-blue-400">
-            <MessageCircle size={18} />
-          </div>
-          <div>
-            <p className="text-white font-semibold text-sm">Manuel Honrado Vega</p>
-            <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span className="text-xs text-emerald-400">{profile.availabilityLabel}</span>
-            </div>
-          </div>
+        <p className="mb-2 text-sm text-slate-400">Escríbeme directamente</p>
+        <a
+          href={`mailto:${profile.email}`}
+          className="mb-6 inline-block break-all text-xl font-semibold text-white underline decoration-emerald-400/50 underline-offset-8 transition hover:decoration-emerald-400 sm:text-3xl"
+        >
+          {profile.email}
+        </a>
+
+        <div className="flex flex-wrap gap-3">
+          <a href={`mailto:${profile.email}`} className="btn-primary">
+            <Mail size={15} aria-hidden="true" />
+            Enviar email
+          </a>
+          <button type="button" onClick={() => copy(profile.email)} className="btn-ghost">
+            {status === 'copied' ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+            <span aria-live="polite">{COPY_LABEL[status]}</span>
+          </button>
         </div>
 
-        <div className="grid sm:grid-cols-2 gap-3">
-          {links.map(({ label, href, icon: Icon, color, description, external, download }) => {
-            const isDisabled = download && !profile.cvEnabled;
-            if (isDisabled) {
-              return (
-                <span
-                  key={label}
-                  className="flex items-center gap-3 p-4 rounded-xl text-slate-700 cursor-not-allowed select-none"
-                  style={{ background: 'rgba(12,14,20,0.4)', border: '1px solid rgba(100,116,139,0.08)' }}
-                  title="CV no disponible temporalmente"
-                >
-                  <Icon size={16} className="shrink-0" />
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-700">{label}</p>
-                    <p className="text-xs text-slate-800">{description}</p>
-                  </div>
-                </span>
-              );
-            }
-            return (
-              <a
-                key={label}
-                href={href}
-                {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                {...(download ? { download: true } : {})}
-                className={`flex items-center gap-3 p-4 rounded-xl text-slate-400 transition-all group ${color}`}
-                style={{ background: 'rgba(12,14,20,0.6)', border: '1px solid rgba(100,116,139,0.18)' }}
-              >
-                <Icon size={16} className="shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-sm font-medium text-slate-200 group-hover:text-current transition">{label}</p>
-                  <p className="text-xs text-slate-500">{description}</p>
-                </div>
-              </a>
-            );
-          })}
+        <div className="mt-8 flex flex-wrap gap-3 border-t border-white/10 pt-6">
+          <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+            <LinkedinIcon size={15} />
+            LinkedIn
+          </a>
+          <a href={profile.github} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+            <GithubIcon size={15} />
+            GitHub
+          </a>
+          <CvButton />
         </div>
-      </motion.div>
+      </m.div>
     </section>
   );
 }

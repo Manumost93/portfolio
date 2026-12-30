@@ -1,116 +1,70 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
+const INTERACTIVE = 'a, button, input, [data-hover]';
+
+/** Punto que sigue al ratón y anillo con retardo. Solo con ratón y sin movimiento reducido. */
 export default function MagneticCursor() {
-  const dotRef  = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const mouse   = useRef({ x: -200, y: -200 });
-  const ring    = useRef({ x: -200, y: -200 });
-  const rafRef  = useRef<number | null>(null);
-  const [hovered,  setHovered]  = useState(false);
-  const [clicking, setClicking] = useState(false);
-  const [visible,  setVisible]  = useState<boolean>(false);
 
   useEffect(() => {
-    // Only show on fine-pointer (mouse) devices
-    if (!window.matchMedia('(pointer: fine)').matches) return;
+    const dot = dotRef.current;
+    const ring = ringRef.current;
+    const supported =
+      window.matchMedia('(pointer: fine)').matches &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!dot || !ring || !supported) return;
 
-    document.body.style.cursor = 'none';
+    const root = document.documentElement;
+    const mouse = { x: 0, y: 0 };
+    const pos = { x: 0, y: 0 };
+    let raf = 0;
+    let started = false;
+
+    const follow = () => {
+      pos.x += (mouse.x - pos.x) * 0.16;
+      pos.y += (mouse.y - pos.y) * 0.16;
+      ring.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+      const moving = Math.abs(mouse.x - pos.x) + Math.abs(mouse.y - pos.y) > 0.2;
+      raf = moving ? requestAnimationFrame(follow) : 0;
+    };
+
+    const setVisible = (visible: boolean) => {
+      dot.style.opacity = ring.style.opacity = visible ? '1' : '0';
+    };
 
     const onMove = (e: MouseEvent) => {
-      mouse.current = { x: e.clientX, y: e.clientY };
-      if (!visible) setVisible(true);
-      if (dotRef.current) {
-        dotRef.current.style.left = `${e.clientX}px`;
-        dotRef.current.style.top  = `${e.clientY}px`;
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      if (!started) {
+        // El cursor del sistema solo se oculta cuando el nuestro ya se ve
+        started = true;
+        Object.assign(pos, mouse);
+        root.classList.add('custom-cursor');
       }
+      const target = e.target instanceof Element ? e.target : null;
+      // <dialog> se pinta por encima de todo: ahí se usa el cursor normal
+      setVisible(!target?.closest('dialog'));
+      ring.dataset.hover = String(Boolean(target?.closest(INTERACTIVE)));
+      dot.style.transform = `translate3d(${mouse.x}px, ${mouse.y}px, 0)`;
+      if (!raf) raf = requestAnimationFrame(follow);
     };
+    const onLeave = () => setVisible(false);
 
-    const onOver = (e: MouseEvent) => {
-      const t = (e.target as HTMLElement).closest('a, button, [data-hover]');
-      if (t) setHovered(true);
-    };
-    const onOut = (e: MouseEvent) => {
-      const t = (e.target as HTMLElement).closest('a, button, [data-hover]');
-      if (t) setHovered(false);
-    };
-    const onDown = () => setClicking(true);
-    const onUp   = () => setClicking(false);
-
-    // Lagged ring via RAF lerp
-    function animate() {
-      ring.current.x += (mouse.current.x - ring.current.x) * 0.1;
-      ring.current.y += (mouse.current.y - ring.current.y) * 0.1;
-      if (ringRef.current) {
-        ringRef.current.style.left = `${ring.current.x}px`;
-        ringRef.current.style.top  = `${ring.current.y}px`;
-      }
-      rafRef.current = requestAnimationFrame(animate);
-    }
-
-    window.addEventListener('mousemove',  onMove);
-    window.addEventListener('mouseover',  onOver);
-    window.addEventListener('mouseout',   onOut);
-    window.addEventListener('mousedown',  onDown);
-    window.addEventListener('mouseup',    onUp);
-    rafRef.current = requestAnimationFrame(animate);
-
+    window.addEventListener('mousemove', onMove, { passive: true });
+    root.addEventListener('mouseleave', onLeave);
     return () => {
-      document.body.style.cursor = '';
-      window.removeEventListener('mousemove',  onMove);
-      window.removeEventListener('mouseover',  onOver);
-      window.removeEventListener('mouseout',   onOut);
-      window.removeEventListener('mousedown',  onDown);
-      window.removeEventListener('mouseup',    onUp);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      root.classList.remove('custom-cursor');
+      window.removeEventListener('mousemove', onMove);
+      root.removeEventListener('mouseleave', onLeave);
+      cancelAnimationFrame(raf);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (!visible) return null;
-
-  const dotSize   = clicking ? 4  : 7;
-  const ringSize  = hovered  ? 56 : 34;
-  const ringAlpha = hovered  ? 0.55 : 0.28;
+  }, []);
 
   return (
-    <>
-      {/* Inner dot — snaps instantly */}
-      <div
-        ref={dotRef}
-        className="fixed pointer-events-none z-[9999]"
-        style={{
-          width:     `${dotSize}px`,
-          height:    `${dotSize}px`,
-          borderRadius: '50%',
-          transform: 'translate(-50%,-50%)',
-          background: hovered
-            ? 'rgba(241,245,249,0.95)'
-            : 'rgba(203,213,225,0.85)',
-          boxShadow: hovered
-            ? '0 0 14px rgba(203,213,225,1), 0 0 28px rgba(148,163,184,0.6)'
-            : '0 0 7px rgba(148,163,184,0.6)',
-          transition: 'width 0.12s, height 0.12s, background 0.2s, box-shadow 0.2s',
-          willChange: 'left, top',
-        }}
-      />
-
-      {/* Outer ring — follows with lag */}
-      <div
-        ref={ringRef}
-        className="fixed pointer-events-none z-[9998]"
-        style={{
-          width:     `${ringSize}px`,
-          height:    `${ringSize}px`,
-          borderRadius: '50%',
-          transform: 'translate(-50%,-50%)',
-          border: `1px solid rgba(148,163,184,${ringAlpha})`,
-          background: hovered ? 'rgba(148,163,184,0.06)' : 'transparent',
-          boxShadow: hovered
-            ? '0 0 24px rgba(148,163,184,0.25), inset 0 0 12px rgba(148,163,184,0.08)'
-            : 'none',
-          transition: 'width 0.35s ease, height 0.35s ease, border-color 0.3s, background 0.3s, box-shadow 0.3s',
-          willChange: 'left, top',
-        }}
-      />
-    </>
+    <div aria-hidden="true">
+      <div ref={ringRef} className="cursor-ring" />
+      <div ref={dotRef} className="cursor-dot" />
+    </div>
   );
 }

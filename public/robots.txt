@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://portfolio-pearl-two-wtadehf6sh.vercel.app/sitemap.xml

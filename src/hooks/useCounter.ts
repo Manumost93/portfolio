@@ -1,31 +1,33 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-export function useCounter(end: number, duration = 1800) {
+/** Cuenta de 0 a `end` la primera vez que el elemento entra en pantalla. */
+export function useCounter(end: number, enabled: boolean, duration = 1400) {
   const [count, setCount] = useState(0);
-  const [inView, setInView] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) setInView(true); },
-      { threshold: 0.5 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
+    const el = ref.current;
+    if (!enabled || !el) return;
+    let raf = 0;
 
-  useEffect(() => {
-    if (!inView) return;
-    let startTime: number;
-    const step = (timestamp: number) => {
-      if (!startTime) startTime = timestamp;
-      const progress = Math.min((timestamp - startTime) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.floor(eased * end));
-      if (progress < 1) requestAnimationFrame(step);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const start = performance.now();
+      const step = (now: number) => {
+        const progress = Math.min(Math.max(now - start, 0) / duration, 1);
+        setCount(Math.round((1 - (1 - progress) ** 3) * end));
+        if (progress < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    }, { threshold: 0.4 });
+
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(raf);
     };
-    requestAnimationFrame(step);
-  }, [inView, end, duration]);
+  }, [end, enabled, duration]);
 
-  return { count, ref };
+  return { count: enabled ? count : end, ref };
 }

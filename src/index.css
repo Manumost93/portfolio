@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -9,77 +7,145 @@
   100% { background-position:  200% center; }
 }
 
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+}
+
 /* ── Base ─────────────────────────────────────────────────────────────────── */
 
 @layer base {
-  * { box-sizing: border-box; }
-
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+    scrollbar-color: #334155 #06070b;
+  }
 
   body {
-    margin: 0;
-    padding: 0;
     background-color: #06070b;
     color: #e2e8f0;
-    font-family: 'Inter', system-ui, sans-serif;
+    font-family: theme('fontFamily.sans');
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  #root { width: 100%; min-height: 100vh; }
+  #root { min-height: 100vh; }
+
+  /* Deja sitio a la barra superior del móvil al saltar a una sección */
+  section[id] { scroll-margin-top: 4rem; }
+
+  @media (min-width: 1024px) {
+    section[id] { scroll-margin-top: 0; }
+  }
+
+  :focus-visible {
+    outline: 2px solid #34d399;
+    outline-offset: 3px;
+  }
+
+  ::selection { background: rgba(52, 211, 153, 0.3); }
 }
 
 /* ── Components ───────────────────────────────────────────────────────────── */
 
 @layer components {
   .card-metal {
-    background: rgba(10, 12, 18, 0.85);
-    border: 1px solid rgba(255, 255, 255, 0.055);
+    background: rgba(10, 12, 18, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.04) inset,
-      0 2px 24px rgba(0, 0, 0, 0.5),
-      0 1px 3px  rgba(0, 0, 0, 0.35);
-    backdrop-filter: blur(20px);
-    transition: border-color 0.35s ease, box-shadow 0.35s ease;
+      0 1px 0 rgba(255, 255, 255, 0.05) inset,
+      0 2px 24px rgba(0, 0, 0, 0.4);
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
   }
 
-  .card-metal:hover {
-    border-color: rgba(255, 255, 255, 0.1);
-    box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.06) inset,
-      0 4px 40px rgba(0, 0, 0, 0.55),
-      0 1px 3px  rgba(0, 0, 0, 0.35);
+  .card-metal:hover { border-color: rgba(255, 255, 255, 0.16); }
+
+  /* Botones */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition active:scale-95;
   }
+  .btn-primary { @apply btn bg-slate-200 text-steel-950 hover:bg-white; }
+  .btn-ghost   { @apply btn border border-white/20 bg-steel-950/60 text-slate-200 hover:border-white/40 hover:text-white; }
+  .btn-disabled { @apply btn cursor-not-allowed select-none border border-white/10 bg-steel-950/40 text-slate-500 active:scale-100; }
+
+  .tag {
+    @apply rounded border border-slate-500/20 bg-steel-700/80 px-2 py-0.5 font-mono text-[11px] text-slate-300;
+  }
+
+  /* Resplandor que sigue al ratón: GlowCard solo actualiza --x / --y */
+  .glow-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+    background: radial-gradient(320px circle at var(--x, 50%) var(--y, 50%), rgba(var(--glow), 0.2), transparent 65%);
+  }
+  .glow-card:hover::before { opacity: 1; }
+
+  .project-dialog {
+    animation: dialog-in 0.25s ease-out;
+  }
+  .project-dialog::backdrop {
+    background: rgba(3, 4, 7, 0.8);
+    backdrop-filter: blur(4px);
+  }
+}
+
+/* ── Cursor magnético ─────────────────────────────────────────────────────── */
+
+.custom-cursor,
+.custom-cursor *:not(dialog, dialog *, input) { cursor: none !important; }
+
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+}
+.cursor-dot  { z-index: 9999; width: 7px;  height: 7px;  margin: -3.5px 0 0 -3.5px; background: #e2e8f0; box-shadow: 0 0 7px rgba(148, 163, 184, 0.6); }
+.cursor-ring { z-index: 9998; width: 34px; height: 34px; margin: -17px 0 0 -17px; }
+.cursor-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  border-radius: 50%;
+  transition: transform 0.3s ease, border-color 0.3s, background 0.3s;
+}
+.cursor-ring[data-hover='true']::after {
+  transform: scale(1.6);
+  border-color: rgba(52, 211, 153, 0.7);
+  background: rgba(148, 163, 184, 0.08);
 }
 
 /* ── Utilities ────────────────────────────────────────────────────────────── */
 
 @layer utilities {
-  .scrollbar-thin::-webkit-scrollbar       { width: 3px; }
-  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: rgba(148, 163, 184, 0.2);
-    border-radius: 2px;
-  }
-
   .text-metal {
-    background: linear-gradient(135deg, #94a3b8 0%, #e2e8f0 45%, #94a3b8 100%);
+    background: linear-gradient(135deg, #94a3b8 0%, #f1f5f9 45%, #94a3b8 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
   .shimmer {
-    background: linear-gradient(90deg,
-      transparent           0%,
-      rgba(226,232,240,.18) 50%,
-      transparent           100%
-    );
+    background: linear-gradient(90deg, transparent 0%, rgba(226, 232, 240, 0.18) 50%, transparent 100%);
     background-size: 200% auto;
     animation: shimmer 2.5s linear infinite;
   }
+}
 
-  .glow-active {
-    box-shadow: 0 0 12px rgba(148,163,184,0.3);
+/* ── Movimiento reducido ──────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

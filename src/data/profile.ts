@@ -8,9 +8,10 @@ export const profile = {
   available: true,
   availabilityLabel: 'Disponible para nuevas oportunidades',
 
-  email: 'mailto:myjhonradov@gmail.com',
+  email: 'myjhonradov@gmail.com',
   linkedin: 'https://www.linkedin.com/in/manuel-honrado-desarrollador',
   github: 'https://github.com/Manumost93',
+  // cvEnabled: false deja el botón en gris, pero no borra el PDF de /public
   cv: '/CV_Manuel_Honrado.pdf',
   cvEnabled: false,
 };

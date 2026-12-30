@@ -84,7 +84,7 @@ export const certifications: CertificationItem[] = [
     issuer: 'Microsoft',
     period: '2024',
     color: 'text-blue-400 bg-blue-400/10 border-blue-400/20',
-    logo: 'https://upload.wikimedia.org/wikipedia/commons/4/44/Microsoft_logo.svg',
+    logo: '/certs/logo-microsoft.svg',
   },
   {
     id: 2,

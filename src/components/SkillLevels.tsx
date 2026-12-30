@@ -1,10 +1,10 @@
-import { motion } from 'framer-motion';
+import * as m from 'framer-motion/m';
 import { skillLevels } from '../data/skills';
 import SectionHeader from './SectionHeader';
 
 export default function SkillLevels() {
   return (
-    <section className="py-12">
+    <section className="py-14">
       <SectionHeader
         label="Nivel"
         title="Dominio por área"
@@ -13,7 +13,7 @@ export default function SkillLevels() {
 
       <div className="card-metal rounded-2xl p-6 md:p-8 space-y-6">
         {skillLevels.map((skill, i) => (
-          <motion.div
+          <m.div
             key={skill.name}
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -22,14 +22,14 @@ export default function SkillLevels() {
           >
             <div className="flex justify-between items-center mb-2">
               <span className="text-sm text-slate-300">{skill.name}</span>
-              <span className="text-xs font-mono text-slate-600">{skill.level}%</span>
+              <span className="text-xs font-mono text-slate-400">{skill.level}%</span>
             </div>
             {/* Track metálico */}
-            <div className="h-1.5 rounded-full overflow-hidden" style={{
+            <div aria-hidden="true" className="h-1.5 rounded-full overflow-hidden" style={{
               background: 'rgba(20,24,32,0.9)',
               boxShadow: '0 1px 0 rgba(0,0,0,0.4) inset',
             }}>
-              <motion.div
+              <m.div
                 initial={{ width: 0 }}
                 whileInView={{ width: `${skill.level}%` }}
                 viewport={{ once: true }}
@@ -42,9 +42,9 @@ export default function SkillLevels() {
               >
                 {/* Shimmer sweep */}
                 <div className="absolute inset-0 shimmer" />
-              </motion.div>
+              </m.div>
             </div>
-          </motion.div>
+          </m.div>
         ))}
       </div>
     </section>
