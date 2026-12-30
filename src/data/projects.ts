@@ -67,7 +67,7 @@ export const projects: Project[] = [
       'Orientado a equipos técnicos reales',
       'Experiencia laboral aplicada al código',
     ],
-    demoUrl: 'https://inventory-orders-dashboard-git-main-manumost93s-projects.vercel.app',
+    demoUrl: '#',
     githubUrl: 'https://github.com/Manumost93/inventory-orders-dashboard',
     status: 'completado',
   },
